@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta charset="UTF-8">
+    <title>My Store</title>
+</head>
+
+<body>
+    <a href="/admin">
+    <button>Admin Panel</button>
+    </a>
+
+<h1>My Store</h1>
+
+<div id="products"></div>
+
+<script>
+
+function buyProduct(product_id){
+
+    fetch("/buy", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            product_id: product_id,
+            user_id: 1,
+            quantity: 1
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert(data.message)
+        location.reload()
+    })
+
+}
+
+
+fetch("/products")
+.then(response => response.json())
+.then(data => {
+
+    let container = document.getElementById("products")
+
+    data.forEach(product => {
+
+        let item = document.createElement("div")
+        item.className = "product-card"
+
+        item.innerHTML =
+        "<h3>" + product[1] + "</h3>" +
+        "<p>Price: ₹" + product[2] + "</p>" +
+        "<p>Stock: " + product[3] + "</p>" +
+        '<button onclick="buyProduct(' + product[0] + ')">Buy</button>'
+
+        container.appendChild(item)
+
+    })
+
+})
+.catch(error => console.log(error))
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Admin Panel</title>
+</head>
+
+<body>
+    <a href="/">
+    <button>Back to Store</button>
+    </a>
+
+<h1>Admin Panel</h1>
+
+<h2>Add Product</h2>
+
+<input id="name" placeholder="Product name">
+<input id="price" placeholder="Price">
+<input id="stock" placeholder="Stock">
+<input id="description" placeholder="Description">
+
+<button onclick="addProduct()">Add Product</button>
+
+<hr>
+
+<h2>Products</h2>
+
+<div id="products"></div>
+
+<hr>
+
+<h2>Sales</h2>
+
+<div id="sales"></div>
+
+<script>
+
+function loadProducts(){
+
+fetch("/products")
+.then(response => response.json())
+.then(data => {
+
+let container = document.getElementById("products")
+container.innerHTML = ""
+
+data.forEach(product => {
+
+let item = document.createElement("div")
+
+item.innerHTML =
+product[1] +
+" | ₹" + product[2] +
+" | Stock: " + product[3] +
+' <button onclick="deleteProduct(' + product[0] + ')">Delete</button>'
+
+container.appendChild(item)
+
+})
+
+})
+
+}
+
+
+function addProduct(){
+
+let name = document.getElementById("name").value
+let price = document.getElementById("price").value
+let stock = document.getElementById("stock").value
+let description = document.getElementById("description").value
+
+fetch("/add-product",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+name:name,
+price:price,
+stock:stock,
+description:description
+})
+
+})
+.then(response => response.json())
+.then(data => {
+
+alert(data.message)
+
+loadProducts()
+
+})
+
+}
+
+
+function deleteProduct(id){
+
+fetch("/delete-product/" + id,{
+method:"DELETE"
+})
+.then(response => response.json())
+.then(data => {
+
+alert(data.message)
+
+loadProducts()
+
+})
+
+}
+
+
+function loadSales(){
+
+fetch("/sales")
+.then(response => response.json())
+.then(data => {
+
+let container = document.getElementById("sales")
+container.innerHTML = ""
+
+data.forEach(sale => {
+
+let item = document.createElement("p")
+
+item.innerText =
+"User " + sale[1] +
+" bought product " + sale[2] +
+" | Qty: " + sale[3] +
+" | Date: " + sale[4]
+
+container.appendChild(item)
+
+})
+
+})
+
+}
+
+
+loadProducts()
+loadSales()
+
+</script>
+
+</body>
+
+</html>
